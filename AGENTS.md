@@ -88,8 +88,9 @@ Rule: a backend implements `Output` (and/or `OutputAsync`) using the `wire` and 
 - `docs/specs/<crate>.md`: design decisions, one file per crate or big feature. Keep them
   when the work ships; edit them if the design changes.
 - `docs/hardware/`: `test-plan.md` (the T1–T11 checks and per-board sheets),
-  `findings.md` (board quirks and bugs real hardware found: the *why*), and
-  `power-measurements.md` (bench data).
+  `findings.md` (board quirks and bugs real hardware found: the *why*),
+  `power-measurements.md` (bench data), and `chip-candidates.md` (chips added from
+  datasheets alone, with the numbers and sources).
 - Hardware pass/fail: each crate README's "Tested on hardware" table (mirrored in its
   `lib.rs` docs) and each example README's status line.
 - Implementation plans are working documents. Keep them in `docs/superpowers/` (git-ignored)

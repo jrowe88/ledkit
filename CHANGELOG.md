@@ -10,6 +10,11 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crates
 ### Added
 
 - `ledkit-core`: `ClockedFormat::end_frame_byte_at`, the end-frame byte at a position.
+- `ledkit-core`: nine 5050 LEDs sold under their maker's part number, read from their
+  datasheets and not yet tested on hardware. New timings: `LiteOnLtstE563`,
+  `KingbrightAaaf5050`, `Dialight587`, `BivarSmtla5050`, `HarvatekT3a53` and
+  `FeztekFz2812`. Aliases: `LumexSmdLx5050` (of `LiteOnLtstE563`), `InoluxInPi556` (of
+  `Sk6812`) and `WurthIcled1315050930246` (of `Apa102`).
 
 ### Deprecated
 

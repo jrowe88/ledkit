@@ -185,6 +185,10 @@ mod tests {
         Apa106, Chip, ClocklessTiming, Sk6812, Sk6812Rgbw, Ws2811, Ws2811Slow, Ws2812, Ws2812b,
         Ws2813, Ws2815,
     };
+    use crate::{
+        BivarSmtla5050, Dialight587, FeztekFz2812, HarvatekT3a53, KingbrightAaaf5050,
+        LiteOnLtstE563,
+    };
 
     // The esp-hal layout, written out independently of the implementation.
     fn word(level1: bool, len1: u16, level2: bool, len2: u16) -> u32 {
@@ -242,6 +246,12 @@ mod tests {
         check_chip::<Sk6812>();
         check_chip::<Sk6812Rgbw>();
         check_chip::<Apa106>();
+        check_chip::<LiteOnLtstE563>();
+        check_chip::<KingbrightAaaf5050>();
+        check_chip::<Dialight587>();
+        check_chip::<BivarSmtla5050>();
+        check_chip::<HarvatekT3a53>();
+        check_chip::<FeztekFz2812>();
         for r in [0, 1, 2, 3, 32_767, 32_768, 65_534, 65_535, u32::MAX] {
             check_reset(r);
         }

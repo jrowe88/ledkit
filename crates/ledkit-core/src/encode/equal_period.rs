@@ -241,6 +241,38 @@ mod tests {
     }
 
     #[test]
+    fn maker_part_chips_fit_at_16mhz() {
+        use crate::{
+            BivarSmtla5050, Dialight587, FeztekFz2812, HarvatekT3a53, KingbrightAaaf5050,
+            LiteOnLtstE563,
+        };
+
+        fn check<C: Chip>() {
+            let timing = ClocklessTiming::of::<C>();
+            let (period, zero_high, one_high) = at::<C>(NRF_PWM_HZ);
+            let ns = |ticks: u32| ticks * 1_000_000 / (NRF_PWM_HZ / 1_000);
+            assert!(timing.zero_high.contains(ns(zero_high)), "{}", C::NAME);
+            assert!(timing.one_high.contains(ns(one_high)), "{}", C::NAME);
+            assert!(
+                timing.zero_low.contains(ns(period - zero_high)),
+                "{}",
+                C::NAME
+            );
+            assert!(
+                timing.one_low.contains(ns(period - one_high)),
+                "{}",
+                C::NAME
+            );
+        }
+        check::<LiteOnLtstE563>();
+        check::<KingbrightAaaf5050>();
+        check::<Dialight587>();
+        check::<BivarSmtla5050>();
+        check::<HarvatekT3a53>();
+        check::<FeztekFz2812>();
+    }
+
+    #[test]
     fn ws2812b_at_8mhz() {
         assert_eq!(at::<Ws2812b>(8_000_000), (11, 3, 6));
     }

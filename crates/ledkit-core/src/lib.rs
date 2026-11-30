@@ -103,6 +103,15 @@
 //! | "DotStar", "APA102", "APA102C" | [`Apa102`] |
 //! | "SK9822" (APA102 clone) | [`Sk9822`] |
 //! | SparkFun LuMini | [`Apa102_2020`] (alias of [`Apa102`]) |
+//! | Lite-On "LTST-E563CEGBW" | [`LiteOnLtstE563`] |
+//! | Lumex "SMD-LX5050RGB-TR" | [`LumexSmdLx5050`] (alias of [`LiteOnLtstE563`]) |
+//! | Kingbright "AAAF5050-MC-K12" | [`KingbrightAaaf5050`] |
+//! | Dialight "587-2056-147F" | [`Dialight587`] |
+//! | Bivar "SMTLA5050RGB" | [`BivarSmtla5050`] |
+//! | Harvatek "T3A53RGB" | [`HarvatekT3a53`] |
+//! | Feztek "FZ2812-5050" | [`FeztekFz2812`] |
+//! | Inolux "IN-PI556FCH" | [`InoluxInPi556`] (alias of [`Sk6812`]) |
+//! | Würth WL-ICLED "1315050930246" (data and clock) | [`WurthIcled1315050930246`] (alias of [`Apa102`]) |
 //!
 //! ## How ledkit talks to your LEDs
 //!

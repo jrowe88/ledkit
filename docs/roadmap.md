@@ -92,6 +92,10 @@ README's "Tested on hardware" table, not here.
   [hardware/power-measurements.md](hardware/power-measurements.md).
 - A way to set a measured power model on a `Strip` (the WS2812B strip draws about 11 mA per
   channel, not the assumed 20).
+- Per-chip power figures for the maker-part LEDs: the Lite-On and Lumex parts draw 5 mA
+  per color and the Inolux, Kingbright, Bivar and Harvatek parts 12 mA, but all use the
+  20 mA model, so a power limit dims them more than it needs to
+  ([hardware/chip-candidates.md](hardware/chip-candidates.md)).
 - Power limiter cost: with a limit set, `show()` runs the pipeline over all pixels three or
   more extra times. Time it on a Cortex-M0 with 300 LEDs; if it matters, compute
   per-channel sums once and verify a close candidate.
@@ -105,6 +109,11 @@ README's "Tested on hardware" table, not here.
   (2026-11-12): a dense strip and the 300-LED strip driven with fewer LEDs than they have
   (nothing lights past the end), the 300-LED strip at its full count, and all 64 LEDs of
   the DotStar HD 8×8.
+
+- The nine maker-part LEDs added from datasheets (2026-11-30) have never been on the
+  bench: see [hardware/chip-candidates.md](hardware/chip-candidates.md). Check the Feztek
+  FZ2812-5050's color order (GRB is assumed) and the Würth WL-ICLED with our black APA102
+  end frame.
 
 From [hardware/test-plan.md](hardware/test-plan.md), on every board where they apply:
 busy CPU (T8), non-blocking frame (T9), long frame (T10), and radio on (T11: Pico 2 W

@@ -280,6 +280,10 @@ mod tests {
         Apa106, BufferTooSmall, Chip, ClocklessTiming, Sk6812, Sk6812Rgbw, TimingError, Ws2811,
         Ws2811Slow, Ws2812, Ws2812b, Ws2813, Ws2815,
     };
+    use crate::{
+        BivarSmtla5050, Dialight587, FeztekFz2812, HarvatekT3a53, KingbrightAaaf5050,
+        LiteOnLtstE563,
+    };
 
     /// The bauds the error suggestions come from: 1.0 to 6.0 Mbaud in 100 kHz steps.
     fn grid() -> impl Iterator<Item = u32> {
@@ -377,6 +381,12 @@ mod tests {
         check_windows::<Sk6812>();
         check_windows::<Sk6812Rgbw>();
         check_windows::<Apa106>();
+        check_windows::<LiteOnLtstE563>();
+        check_windows::<KingbrightAaaf5050>();
+        check_windows::<Dialight587>();
+        check_windows::<BivarSmtla5050>();
+        check_windows::<HarvatekT3a53>();
+        check_windows::<FeztekFz2812>();
     }
 
     fn has_a_working_baud<C: Chip>() -> bool {
@@ -395,6 +405,12 @@ mod tests {
         assert!(has_a_working_baud::<Sk6812>());
         assert!(has_a_working_baud::<Sk6812Rgbw>());
         assert!(has_a_working_baud::<Apa106>());
+        assert!(has_a_working_baud::<LiteOnLtstE563>());
+        assert!(has_a_working_baud::<KingbrightAaaf5050>());
+        assert!(has_a_working_baud::<Dialight587>());
+        assert!(has_a_working_baud::<BivarSmtla5050>());
+        assert!(has_a_working_baud::<HarvatekT3a53>());
+        assert!(has_a_working_baud::<FeztekFz2812>());
     }
 
     #[test]

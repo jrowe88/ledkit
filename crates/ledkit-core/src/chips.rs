@@ -17,6 +17,15 @@
 //! | "DotStar", "APA102", "APA102C" | [`Apa102`] |
 //! | "SK9822" (APA102 clone) | [`Sk9822`] |
 //! | SparkFun LuMini | [`Apa102_2020`] (alias of [`Apa102`]) |
+//! | Lite-On "LTST-E563CEGBW" | [`LiteOnLtstE563`] |
+//! | Lumex "SMD-LX5050RGB-TR" | [`LumexSmdLx5050`] (alias of [`LiteOnLtstE563`]) |
+//! | Kingbright "AAAF5050-MC-K12" | [`KingbrightAaaf5050`] |
+//! | Dialight "587-2056-147F" | [`Dialight587`] |
+//! | Bivar "SMTLA5050RGB" | [`BivarSmtla5050`] |
+//! | Harvatek "T3A53RGB" | [`HarvatekT3a53`] |
+//! | Feztek "FZ2812-5050" | [`FeztekFz2812`] |
+//! | Inolux "IN-PI556FCH" | [`InoluxInPi556`] (alias of [`Sk6812`]) |
+//! | Würth WL-ICLED "1315050930246" (data and clock) | [`WurthIcled1315050930246`] (alias of [`Apa102`]) |
 
 use crate::{ChannelOrder, Chip, ClockedFormat, ClocklessTiming, Phase, Protocol, Rgb, Rgbw};
 
@@ -154,6 +163,74 @@ clockless_chip!(
     [ph(350, 200, 500), ph(1360, 1210, 5000), ph(1360, 1210, 1510), ph(350, 200, 5000)], 50
 );
 
+// The chips below are 5050 LEDs sold under their maker's own part number,
+// read from the datasheets listed in `docs/hardware/chip-candidates.md`.
+// Their datasheets give a tight limit for the low times; like the rest of
+// the catalogue, the entries allow a low time of up to 5000 ns. That matters:
+// the SPI and UART encoders do send lows well past the datasheet figure (a
+// UART at 3.2 Mbaud sends lows of about 940 and 1250 ns). These chips read a
+// bit from its high time and only treat a low of 50 µs or more as a reset,
+// but none has been checked on hardware.
+
+#[rustfmt::skip]
+clockless_chip!(
+    /// The Lite-On LTST-E563CEGBW: a 5050 RGB LED that takes red first and
+    /// draws only 5 mA per color.
+    ///
+    /// Its datasheet gives two reset times (50 µs and 250 µs); this uses the
+    /// longer one. Its `POWER` uses the 20 mA model, so the power limit is
+    /// more careful than it needs to be.
+    LiteOnLtstE563, "LTST-E563CEGBW", Rgb, RGB,
+    [ph(300, 220, 380), ph(900, 820, 5000), ph(900, 820, 980), ph(300, 220, 5000)], 250
+);
+
+#[rustfmt::skip]
+clockless_chip!(
+    /// The Kingbright AAAF5050-MC-K12: a 6-pin 5050 RGB LED, 12 mA per color.
+    KingbrightAaaf5050, "AAAF5050-MC-K12", Rgb, GRB,
+    [ph(300, 200, 400), ph(900, 800, 5000), ph(900, 800, 1000), ph(300, 200, 5000)], 200
+);
+
+#[rustfmt::skip]
+clockless_chip!(
+    /// The Dialight 587-2056-147F: a 6-pin 5050 RGB LED that takes red first.
+    /// It accepts 3.3 V logic on a 5 V supply.
+    Dialight587, "587-2056-147F", Rgb, RGB,
+    [ph(300, 150, 450), ph(900, 750, 5000), ph(900, 750, 1050), ph(300, 150, 5000)], 250
+);
+
+#[rustfmt::skip]
+clockless_chip!(
+    /// The Bivar SMTLA5050RGB: a 5050 RGB LED with a short 890 ns bit,
+    /// 12 mA per color.
+    BivarSmtla5050, "SMTLA5050RGB", Rgb, GRB,
+    [ph(295, 245, 345), ph(595, 545, 5000), ph(595, 545, 645), ph(295, 245, 5000)], 80
+);
+
+#[rustfmt::skip]
+clockless_chip!(
+    /// The Harvatek T3A53RGB (T3A53RGB-12C610111U1930): a 5050 RGB LED,
+    /// 12 mA per color.
+    ///
+    /// Its datasheet asks for a bit of at least 1200 ns (and gives no typical
+    /// low times). The low times here are longer than the datasheet's
+    /// minimums so that every allowed high and low add up to 1200 ns or more.
+    HarvatekT3a53, "T3A53RGB", Rgb, GRB,
+    [ph(300, 200, 400), ph(1000, 1000, 5000), ph(670, 600, 1000), ph(600, 600, 5000)], 80
+);
+
+#[rustfmt::skip]
+clockless_chip!(
+    /// The Feztek FZ2812-5050: a WS2812-style 5050 RGB LED.
+    ///
+    /// Its datasheet gives ranges but no typical times, and does not give the
+    /// color order. This assumes green first, like a WS2812. If red and green
+    /// come out swapped, use [`Dialight587`], which has the same timing with
+    /// red first.
+    FeztekFz2812, "FZ2812-5050", Rgb, GRB,
+    [ph(300, 220, 480), ph(900, 750, 5000), ph(900, 750, 2000), ph(300, 220, 5000)], 300
+);
+
 #[rustfmt::skip]
 clocked_chip!(
     /// The APA102: the chip in DotStar strips.
@@ -202,6 +279,45 @@ pub type Sk6805 = Sk6812;
 #[allow(non_camel_case_types)]
 pub type Apa102_2020 = Apa102;
 
+/// The Inolux IN-PI556FCH, a 6-pin 5050 RGB LED. Same as [`Sk6812`].
+///
+/// # Example
+///
+/// ```
+/// use ledkit_core::{Chip, InoluxInPi556};
+///
+/// assert_eq!(InoluxInPi556::NAME, "SK6812");
+/// ```
+pub type InoluxInPi556 = Sk6812;
+
+/// The Lumex SMD-LX5050RGB-TR, a 6-pin 5050 RGB LED. Same as
+/// [`LiteOnLtstE563`].
+///
+/// # Example
+///
+/// ```
+/// use ledkit_core::{Chip, LumexSmdLx5050};
+///
+/// assert_eq!(LumexSmdLx5050::NAME, "LTST-E563CEGBW");
+/// ```
+pub type LumexSmdLx5050 = LiteOnLtstE563;
+
+/// The Würth WL-ICLED 1315050930246, a 5050 RGB LED with data and clock
+/// lines. Same as [`Apa102`].
+///
+/// Not tested on hardware. Its datasheet asks for an end frame of 1-bits;
+/// this sends the APA102's black LED frames (`FF 00 00 00`), which give the
+/// same number of clock pulses and start with the same `111` flag bits.
+///
+/// # Example
+///
+/// ```
+/// use ledkit_core::{Chip, WurthIcled1315050930246};
+///
+/// assert_eq!(WurthIcled1315050930246::NAME, "APA102");
+/// ```
+pub type WurthIcled1315050930246 = Apa102;
+
 #[cfg(test)]
 mod tests {
     use crate::*;
@@ -242,6 +358,15 @@ mod tests {
     }
 
     #[test]
+    fn harvatek_bit_is_never_shorter_than_1200_ns() {
+        // The datasheet's minimum bit period. The windows are independent, so
+        // the shortest allowed high plus the shortest allowed low must reach it.
+        let t = ClocklessTiming::of::<HarvatekT3a53>();
+        assert!(t.zero_high.min_ns + t.zero_low.min_ns >= 1200);
+        assert!(t.one_high.min_ns + t.one_low.min_ns >= 1200);
+    }
+
+    #[test]
     fn ws2815_matches_ws2813() {
         assert_eq!(
             ClocklessTiming::of::<Ws2815>(),
@@ -261,6 +386,21 @@ mod tests {
             (Sk6812::NAME, ClocklessTiming::of::<Sk6812>()),
             (Sk6812Rgbw::NAME, ClocklessTiming::of::<Sk6812Rgbw>()),
             (Apa106::NAME, ClocklessTiming::of::<Apa106>()),
+            (
+                LiteOnLtstE563::NAME,
+                ClocklessTiming::of::<LiteOnLtstE563>(),
+            ),
+            (
+                KingbrightAaaf5050::NAME,
+                ClocklessTiming::of::<KingbrightAaaf5050>(),
+            ),
+            (Dialight587::NAME, ClocklessTiming::of::<Dialight587>()),
+            (
+                BivarSmtla5050::NAME,
+                ClocklessTiming::of::<BivarSmtla5050>(),
+            ),
+            (HarvatekT3a53::NAME, ClocklessTiming::of::<HarvatekT3a53>()),
+            (FeztekFz2812::NAME, ClocklessTiming::of::<FeztekFz2812>()),
         ];
         for (name, t) in chips {
             for p in [t.zero_high, t.zero_low, t.one_high, t.one_low] {
@@ -322,7 +462,7 @@ mod tests {
             (600, 450, 5000),
         ];
         #[rustfmt::skip]
-        let table: [(Row, ChannelOrder, usize); 9] = [
+        let table: [(Row, ChannelOrder, usize); 15] = [
             (row::<Ws2812>([(350, 200, 500), (800, 650, 5000), (700, 550, 850), (600, 450, 5000)], 50), O::GRB, 3),
             (row::<Ws2812b>([(400, 220, 450), (900, 580, 5000), (800, 580, 1000), (600, 450, 5000)], 280), O::GRB, 3),
             (row::<Ws2813>(ws2813, 300), O::GRB, 3),
@@ -332,6 +472,12 @@ mod tests {
             (row::<Sk6812>(sk6812, 80), O::GRB, 3),
             (row::<Sk6812Rgbw>(sk6812, 80), O::GRBW, 4),
             (row::<Apa106>([(350, 200, 500), (1360, 1210, 5000), (1360, 1210, 1510), (350, 200, 5000)], 50), O::RGB, 3),
+            (row::<LiteOnLtstE563>([(300, 220, 380), (900, 820, 5000), (900, 820, 980), (300, 220, 5000)], 250), O::RGB, 3),
+            (row::<KingbrightAaaf5050>([(300, 200, 400), (900, 800, 5000), (900, 800, 1000), (300, 200, 5000)], 200), O::GRB, 3),
+            (row::<Dialight587>([(300, 150, 450), (900, 750, 5000), (900, 750, 1050), (300, 150, 5000)], 250), O::RGB, 3),
+            (row::<BivarSmtla5050>([(295, 245, 345), (595, 545, 5000), (595, 545, 645), (295, 245, 5000)], 80), O::GRB, 3),
+            (row::<HarvatekT3a53>([(300, 200, 400), (1000, 1000, 5000), (670, 600, 1000), (600, 600, 5000)], 80), O::GRB, 3),
+            (row::<FeztekFz2812>([(300, 220, 480), (900, 750, 5000), (900, 750, 2000), (300, 220, 5000)], 300), O::GRB, 3),
         ];
         for ((name, t, order, channels, phases, reset_us), want_order, want_channels) in table {
             let got = [t.zero_high, t.zero_low, t.one_high, t.one_low]

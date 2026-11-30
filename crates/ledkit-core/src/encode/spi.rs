@@ -378,6 +378,10 @@ mod tests {
     use crate::{
         Apa106, Chip, Sk6812, Sk6812Rgbw, Ws2811, Ws2811Slow, Ws2812, Ws2812b, Ws2813, Ws2815,
     };
+    use crate::{
+        BivarSmtla5050, Dialight587, FeztekFz2812, HarvatekT3a53, KingbrightAaaf5050,
+        LiteOnLtstE563,
+    };
 
     fn enc<C: Chip>(hz: u32) -> Result<SpiEncoding, TimingError> {
         ClocklessTiming::of::<C>().spi_encoding(hz)
@@ -658,6 +662,12 @@ mod tests {
         check_bytes_end_low::<Sk6812>();
         check_bytes_end_low::<Sk6812Rgbw>();
         check_bytes_end_low::<Apa106>();
+        check_bytes_end_low::<LiteOnLtstE563>();
+        check_bytes_end_low::<KingbrightAaaf5050>();
+        check_bytes_end_low::<Dialight587>();
+        check_bytes_end_low::<BivarSmtla5050>();
+        check_bytes_end_low::<HarvatekT3a53>();
+        check_bytes_end_low::<FeztekFz2812>();
     }
 
     #[test]

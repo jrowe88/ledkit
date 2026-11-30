@@ -197,6 +197,12 @@ mod tests {
         check::<Sk6812>();
         check::<Sk6812Rgbw>();
         check::<Apa106>();
+        check::<LiteOnLtstE563>();
+        check::<KingbrightAaaf5050>();
+        check::<Dialight587>();
+        check::<BivarSmtla5050>();
+        check::<HarvatekT3a53>();
+        check::<FeztekFz2812>();
     }
 
     #[test]

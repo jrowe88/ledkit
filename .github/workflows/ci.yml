@@ -464,6 +464,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: esp-rs/xtensa-toolchain@v1.6
+        # The action asks the GitHub API for the latest toolchain; without a
+        # token that call is rate limited and the job fails now and then.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           default: true
           buildtargets: esp32s3
@@ -497,6 +501,10 @@ jobs:
       - name: Install ESP-IDF build prerequisites
         run: sudo apt-get update && sudo apt-get install -y git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0
       - uses: esp-rs/xtensa-toolchain@v1.6
+        # The action asks the GitHub API for the latest toolchain; without a
+        # token that call is rate limited and the job fails now and then.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           default: true
           buildtargets: esp32s3

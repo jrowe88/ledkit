@@ -49,7 +49,7 @@ every one of their maximums, and its 400 and 800 ns high times miss the Lite-On 
 | Kingbright AAAF5050-MC-K12 | `KingbrightAaaf5050` | 300/900/900/300 ns ±100, 200 µs reset, GRB |
 | Dialight 587-2056-147F | `Dialight587` | 300/900/900/300 ns ±150, 250 µs reset, RGB |
 | Bivar SMTLA5050RGB | `BivarSmtla5050` | 295/595/595/295 ns ±50, 80 µs reset, GRB |
-| Harvatek T3A53RGB | `HarvatekT3a53` | 300/900/670/530 ns, 80 µs reset, GRB |
+| Harvatek T3A53RGB | `HarvatekT3a53` | 300/1000/670/600 ns, 80 µs reset, GRB |
 | Feztek FZ2812-5050 | `FeztekFz2812` | 300/900/900/300 ns, 300 µs reset, GRB (assumed) |
 | Inolux IN-PI556FCH | `InoluxInPi556` | alias of `Sk6812` |
 | Würth 1315050930246 | `WurthIcled1315050930246` | alias of `Apa102` |
@@ -59,12 +59,20 @@ Choices made:
 - Each part has its own entry with its own datasheet windows, not one shared
   300/900/900/300 entry: the allowances differ from ±80 to ±150 ns.
 - Low times may be up to 5000 ns, as for every other chip in the catalogue, although
-  these datasheets give tighter limits. Every backend sends the typical values or close
-  to them.
+  these datasheets give tighter limits. This is not only on paper: the SPI and UART
+  encoders stretch the lows (a UART at 3.2 Mbaud sends about 940 and 1250 ns), so those
+  backends drive these parts outside their datasheet low-time limits. The reasoning is
+  that these chips read a bit from its high time and treat only a low of 50 µs or more
+  as a reset. Two datasheets back that up: Bivar lists an 800 kHz typical data rate
+  (a 1250 ns bit) next to an 890 ns typical bit, and Lumex allows the bit period ±600 ns.
+  It is still unproven on hardware; if a part misbehaves over SPI or UART, tighten its
+  low-time maximums.
 - Lite-On reset: the datasheet says 50 µs in the table and 250 µs in the diagram; the
   entry uses 250 µs. The Lumex alias gets the same, longer than its sheet's 50 µs.
-- Harvatek: the datasheet gives no typical low times, only a bit of at least 1200 ns.
-  The entry's low times (900 and 530 ns) fill each bit to 1200 ns.
+- Harvatek: the datasheet asks for a bit of at least 1200 ns and gives no typical low
+  times. The timing search treats the four phases separately, so the entry's low-time
+  minimums are raised (1000 ns after a 0, 600 ns after a 1) until any allowed high plus
+  any allowed low is at least 1200 ns. A typical bit is 1300 ns.
 - Feztek: the datasheet gives ranges but no typical times and no color order. The entry
   uses 300/900/900/300 ns and assumes GRB. If red and green are swapped on the bench,
   change the order.

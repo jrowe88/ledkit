@@ -166,7 +166,11 @@ clockless_chip!(
 // The chips below are 5050 LEDs sold under their maker's own part number,
 // read from the datasheets listed in `docs/hardware/chip-candidates.md`.
 // Their datasheets give a tight limit for the low times; like the rest of
-// the catalogue, the entries allow a low time of up to 5000 ns.
+// the catalogue, the entries allow a low time of up to 5000 ns. That matters:
+// the SPI and UART encoders do send lows well past the datasheet figure (a
+// UART at 3.2 Mbaud sends lows of about 940 and 1250 ns). These chips read a
+// bit from its high time and only treat a low of 50 µs or more as a reset,
+// but none has been checked on hardware.
 
 #[rustfmt::skip]
 clockless_chip!(
@@ -208,10 +212,11 @@ clockless_chip!(
     /// The Harvatek T3A53RGB (T3A53RGB-12C610111U1930): a 5050 RGB LED,
     /// 12 mA per color.
     ///
-    /// Its datasheet gives no typical low times, only a bit of at least
-    /// 1200 ns; the typical low times here fill each bit up to that.
+    /// Its datasheet asks for a bit of at least 1200 ns (and gives no typical
+    /// low times). The low times here are longer than the datasheet's
+    /// minimums so that every allowed high and low add up to 1200 ns or more.
     HarvatekT3a53, "T3A53RGB", Rgb, GRB,
-    [ph(300, 200, 400), ph(900, 800, 5000), ph(670, 600, 1000), ph(530, 200, 5000)], 80
+    [ph(300, 200, 400), ph(1000, 1000, 5000), ph(670, 600, 1000), ph(600, 600, 5000)], 80
 );
 
 #[rustfmt::skip]
@@ -300,6 +305,10 @@ pub type LumexSmdLx5050 = LiteOnLtstE563;
 /// The Würth WL-ICLED 1315050930246, a 5050 RGB LED with data and clock
 /// lines. Same as [`Apa102`].
 ///
+/// Not tested on hardware. Its datasheet asks for an end frame of 1-bits;
+/// this sends the APA102's black LED frames (`FF 00 00 00`), which give the
+/// same number of clock pulses and start with the same `111` flag bits.
+///
 /// # Example
 ///
 /// ```
@@ -346,6 +355,15 @@ mod tests {
     #[test]
     fn rgbw_chip_uses_rgbw_pixels() {
         assert_eq!(<<Sk6812Rgbw as Chip>::Pixel as Pixel>::CHANNELS, 4);
+    }
+
+    #[test]
+    fn harvatek_bit_is_never_shorter_than_1200_ns() {
+        // The datasheet's minimum bit period. The windows are independent, so
+        // the shortest allowed high plus the shortest allowed low must reach it.
+        let t = ClocklessTiming::of::<HarvatekT3a53>();
+        assert!(t.zero_high.min_ns + t.zero_low.min_ns >= 1200);
+        assert!(t.one_high.min_ns + t.one_low.min_ns >= 1200);
     }
 
     #[test]
@@ -458,7 +476,7 @@ mod tests {
             (row::<KingbrightAaaf5050>([(300, 200, 400), (900, 800, 5000), (900, 800, 1000), (300, 200, 5000)], 200), O::GRB, 3),
             (row::<Dialight587>([(300, 150, 450), (900, 750, 5000), (900, 750, 1050), (300, 150, 5000)], 250), O::RGB, 3),
             (row::<BivarSmtla5050>([(295, 245, 345), (595, 545, 5000), (595, 545, 645), (295, 245, 5000)], 80), O::GRB, 3),
-            (row::<HarvatekT3a53>([(300, 200, 400), (900, 800, 5000), (670, 600, 1000), (530, 200, 5000)], 80), O::GRB, 3),
+            (row::<HarvatekT3a53>([(300, 200, 400), (1000, 1000, 5000), (670, 600, 1000), (600, 600, 5000)], 80), O::GRB, 3),
             (row::<FeztekFz2812>([(300, 220, 480), (900, 750, 5000), (900, 750, 2000), (300, 220, 5000)], 300), O::GRB, 3),
         ];
         for ((name, t, order, channels, phases, reset_us), want_order, want_channels) in table {

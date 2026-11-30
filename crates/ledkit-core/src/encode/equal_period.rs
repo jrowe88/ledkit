@@ -270,6 +270,14 @@ mod tests {
         check::<BivarSmtla5050>();
         check::<HarvatekT3a53>();
         check::<FeztekFz2812>();
+
+        // The Harvatek part needs a bit of at least 1200 ns: 19 ticks (1187.5 ns)
+        // would fit its high times but is too short.
+        let (period, _, _) = at::<HarvatekT3a53>(NRF_PWM_HZ);
+        assert!(
+            period * 1_000_000 / (NRF_PWM_HZ / 1_000) >= 1200,
+            "{period}"
+        );
     }
 
     #[test]
